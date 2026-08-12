@@ -2359,7 +2359,8 @@ async function refreshLiveResults() {
     const res = await fetch(
       `/.netlify/functions/matches` +
       `?level=${encodeURIComponent(level)}` +
-      `&series=${encodeURIComponent(series)}`
+      `&series=${encodeURIComponent(series)}` +
+      `&date=${encodeURIComponent(selectedDate)}`
     );
 
     if (!res.ok) {
@@ -2468,7 +2469,8 @@ async function load() {
       const res = await fetch(
         `/.netlify/functions/matches` +
         `?level=${encodeURIComponent(level)}` +
-        `&series=${encodeURIComponent(series)}`
+        `&series=${encodeURIComponent(series)}` +
+        `&date=${encodeURIComponent(selectedDate)}`
       );
 
       if (!res.ok) {
