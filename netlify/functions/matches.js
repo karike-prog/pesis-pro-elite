@@ -100,6 +100,56 @@ function normalizeText(value) {
     .toLowerCase();
 }
 
+
+function normalizeForTeamFilter(value) {
+  return normalizeText(value)
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+}
+
+function isEastWestTeam(team) {
+  if (!team || typeof team !== "object") return false;
+
+  const text = [
+    team.name,
+    team.shorthand,
+    team.three_letters,
+    team.slug
+  ]
+    .map(normalizeForTeamFilter)
+    .join(" ");
+
+  return (
+    text.includes("ita,") ||
+    text.includes("lansi,") ||
+    text.includes("ita miehet") ||
+    text.includes("lansi miehet") ||
+    text.includes("ita naiset") ||
+    text.includes("lansi naiset") ||
+    text === "ita" ||
+    text === "lansi"
+  );
+}
+
+function isEastWestMatch(match) {
+  const metaText = [
+    match?.seasonSeries?.name,
+    match?.groupName,
+    match?.phaseName,
+    match?.group?.name,
+    match?.phase?.name
+  ]
+    .map(normalizeForTeamFilter)
+    .join(" ");
+
+  return (
+    isEastWestTeam(match?.home) ||
+    isEastWestTeam(match?.away) ||
+    metaText.includes("ita-lansi") ||
+    metaText.includes("ita lansi")
+  );
+}
+
 function buildMatchesListUrl(date, apiKeyParamName = "apikey") {
   const url = new URL(`${API_BASE}/matches-list`);
   url.searchParams.set("date", date);
@@ -335,7 +385,9 @@ function flattenMatches(payload, { level, series }) {
     for (const groupBlock of asArray(block.groups)) {
       for (const match of asArray(groupBlock.matches)) {
         const normalized = normalizeMatch(match, block, groupBlock);
-        if (normalized?.id) matches.push(normalized);
+        if (normalized?.id && !isEastWestMatch(normalized)) {
+          matches.push(normalized);
+        }
       }
     }
   }
