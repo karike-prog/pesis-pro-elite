@@ -21,8 +21,8 @@ const API_KEY = "wRX0tTke3DZ8RLKAMntjZ81LwgNQuSN9";
 
 const SEASON_START_MONTH = "04";
 const SEASON_START_DAY = "01";
-const MAX_DATE_REQUESTS = 170;
-const DATE_FETCH_CONCURRENCY = 6;
+const MAX_DATE_REQUESTS = 75;
+const DATE_FETCH_CONCURRENCY = 10;
 const CACHE_TTL_MS = 60 * 1000;
 
 const memoryCache = new Map();
@@ -98,56 +98,6 @@ function normalizeText(value) {
   return String(value || "")
     .trim()
     .toLowerCase();
-}
-
-
-function normalizeForTeamFilter(value) {
-  return normalizeText(value)
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "");
-}
-
-function isEastWestTeam(team) {
-  if (!team || typeof team !== "object") return false;
-
-  const text = [
-    team.name,
-    team.shorthand,
-    team.three_letters,
-    team.slug
-  ]
-    .map(normalizeForTeamFilter)
-    .join(" ");
-
-  return (
-    text.includes("ita,") ||
-    text.includes("lansi,") ||
-    text.includes("ita miehet") ||
-    text.includes("lansi miehet") ||
-    text.includes("ita naiset") ||
-    text.includes("lansi naiset") ||
-    text === "ita" ||
-    text === "lansi"
-  );
-}
-
-function isEastWestMatch(match) {
-  const metaText = [
-    match?.seasonSeries?.name,
-    match?.groupName,
-    match?.phaseName,
-    match?.group?.name,
-    match?.phase?.name
-  ]
-    .map(normalizeForTeamFilter)
-    .join(" ");
-
-  return (
-    isEastWestTeam(match?.home) ||
-    isEastWestTeam(match?.away) ||
-    metaText.includes("ita-lansi") ||
-    metaText.includes("ita lansi")
-  );
 }
 
 function buildMatchesListUrl(date, apiKeyParamName = "apikey") {
@@ -385,9 +335,7 @@ function flattenMatches(payload, { level, series }) {
     for (const groupBlock of asArray(block.groups)) {
       for (const match of asArray(groupBlock.matches)) {
         const normalized = normalizeMatch(match, block, groupBlock);
-        if (normalized?.id && !isEastWestMatch(normalized)) {
-          matches.push(normalized);
-        }
+        if (normalized?.id) matches.push(normalized);
       }
     }
   }

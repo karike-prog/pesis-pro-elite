@@ -1910,6 +1910,7 @@ async function renderMatches(matches, allMatches, selectedSeries, targetId, card
   const cards = [];
 
   for (const match of matches) {
+    try {
     // Ennusteessa käytetään vain ennen tämän ottelun alkua
     // päättyneitä otteluita. Näin prosentit eivät muutu jälkikäteen.
     const matchStart = new Date(match.date).getTime();
@@ -2326,6 +2327,47 @@ const valueHtml =
         }
       </div>
     `);
+    } catch (error) {
+      console.error(
+        "Ottelukortin renderöinti epäonnistui:",
+        match,
+        error
+      );
+
+      const homeName =
+        match?.home?.shorthand ||
+        match?.home?.name ||
+        "Kotijoukkue";
+
+      const awayName =
+        match?.away?.shorthand ||
+        match?.away?.name ||
+        "Vierasjoukkue";
+
+      cards.push(`
+        <div class="match ${cardClass}">
+          <div class="top">
+            <div>${fmtDate(match?.date)}</div>
+            <div>${match?.stadium?.name || ""}</div>
+          </div>
+
+          <div class="teams">
+            <div class="team">
+              <div class="name"><span>${homeName}</span></div>
+            </div>
+            <div class="vs">vs</div>
+            <div class="team">
+              <div class="name"><span>${awayName}</span></div>
+            </div>
+          </div>
+
+          <div class="reason">
+            Ottelu löytyi, mutta Eliten ennustekortin muodostus epäonnistui.
+            Katso selaimen Console-loki.
+          </div>
+        </div>
+      `);
+    }
   }
 
   $(targetId).innerHTML =
